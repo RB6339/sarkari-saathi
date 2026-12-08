@@ -57,3 +57,16 @@ def test_prompt_lists_every_field():
     system = client.messages[0]["content"]
     for name in FIELDS:
         assert name in system
+
+
+def test_prompt_stays_short():
+    """Groq's free plan allows 8,000 tokens per minute, so the prompt must stay small."""
+    client = FakeClient({})
+    extract_profile("hello", client, FIELDS)
+    assert len(client.messages[0]["content"]) < 2600   # about 650 tokens
+
+
+def test_prompt_says_pregnancy_means_female():
+    client = FakeClient({})
+    extract_profile("hello", client, FIELDS)
+    assert "pregnant" in client.messages[0]["content"]

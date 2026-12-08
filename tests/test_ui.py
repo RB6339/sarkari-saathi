@@ -73,3 +73,16 @@ def test_api_error_is_shown_not_raised():
 
 def test_markdown_keeps_line_breaks():
     assert to_markdown("a\nb") == "a  \nb"
+
+
+def test_busy_message_instead_of_raw_error():
+    from app.llm.client import RateLimitError
+
+    class Busy(FakeClient):
+        def chat(self, *a, **k):
+            raise RateLimitError("429 ...")
+
+    session, history = start("मराठी", Busy)
+    _, history, _ = send("मी शेतकरी आहे", history, session)
+    assert "एक मिनिटाने" in history[-1]["content"]
+    assert "429" not in history[-1]["content"]

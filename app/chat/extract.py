@@ -35,15 +35,41 @@ Rules:
 - "gender" is "male", "female" or "other".
 - For land, if they give acres use "land_acres"; if they give hectares use "land_hectares".
 - Saying they are a farmer who owns land means owns_cultivable_land = true and is_cultivator = true.
+- Being pregnant or a new mother means gender = "female".
 
 Fields:
 {fields}
 """
 
 
+# Short hints for fields whose name alone is not clear. Keeping the prompt short
+# matters: Groq's free plan allows only a few thousand tokens per minute.
+HINTS = {
+    "is_govt_employee": "someone in family is a regular govt/PSU employee or govt pensioner (not Group D)",
+    "monthly_pension": "family pension per month in rupees, 0 if none",
+    "is_professional": "someone in family practises as doctor, engineer, lawyer, CA or architect",
+    "is_constitutional_post_holder": "someone in family is a current or former MP, MLA, minister or mayor",
+    "is_poor_household": "poor household, e.g. SC/ST, Antyodaya card, PM Awas, low income",
+    "is_income_tax_payer": "anyone in the family paid income tax last year",
+    "is_self_income_tax_payer": "the person themself has ever paid income tax",
+    "owns_cultivable_land": "the family owns farm land",
+    "is_cultivator": "grows crops as owner, tenant or sharecropper",
+    "has_other_pension_scheme": "already in NPS, EPF, ESIC or a Maandhan pension scheme",
+    "is_pregnant_or_new_mother": "pregnant or gave birth in the last 9 months",
+    "annual_family_income": "yearly family income in rupees",
+    "state": "Indian state or union territory, in English",
+}
+
+
 def _field_list(fields: dict) -> str:
-    lines = [f'- {name} ({spec["type"]}): {spec["question"]["en"]}' for name, spec in fields.items()]
-    lines.append("- land_acres (float): How much farm land do you own, in acres?")
+    lines = []
+    for name, spec in fields.items():
+        kind = "text" if spec["type"] == "enum" and name == "state" else spec["type"]
+        if spec["type"] == "enum" and name != "state":
+            kind = "one of " + "/".join(spec["values"])
+        hint = HINTS.get(name)
+        lines.append(f"- {name} ({kind})" + (f": {hint}" if hint else ""))
+    lines.append("- land_acres (float): farm land in acres, if given in acres")
     return "\n".join(lines)
 
 

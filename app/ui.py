@@ -21,6 +21,19 @@ VOICE_EMPTY = {
     "en": "I couldn't hear anything. Please speak again or type.",
 }
 START_AGAIN = {"mr": "पुन्हा सुरू करा", "hi": "फिर से शुरू करें", "en": "Start again"}
+BUSY = {
+    "mr": "सध्या खूप लोक वापरत आहेत. कृपया एक मिनिटाने पुन्हा पाठवा. (हो / नाही / आकडे असलेली छोटी उत्तरे लगेच चालतात.)",
+    "hi": "अभी बहुत लोग इस्तेमाल कर रहे हैं। कृपया एक मिनट बाद फिर भेजें। (हाँ / नहीं / संख्या वाले छोटे जवाब तुरंत चलते हैं।)",
+    "en": "Lots of people are using this right now. Please send that again in a minute. "
+          "(Short answers like yes / no / a number still work right away.)",
+}
+
+
+def _error_text(err: Exception, lang: str) -> str:
+    from app.llm.client import RateLimitError
+    if isinstance(err, RateLimitError):
+        return BUSY[lang]
+    return f"⚠️ {err}"
 
 
 def _default_client():
@@ -52,7 +65,7 @@ def send(text: str, history: list, session, shown: str | None = None):
         reply = session.handle(text)
         history.append({"role": "assistant", "content": to_markdown(reply.text)})
     except RuntimeError as err:
-        history.append({"role": "assistant", "content": f"⚠️ {err}"})
+        history.append({"role": "assistant", "content": _error_text(err, session.lang)})
     return "", history, session
 
 
@@ -62,7 +75,7 @@ def send_voice(audio_path: str | None, history: list, session):
     try:
         text = session.client.transcribe(audio_path, language=session.lang)
     except RuntimeError as err:
-        return None, history + [{"role": "assistant", "content": f"⚠️ {err}"}], session
+        return None, history + [{"role": "assistant", "content": _error_text(err, session.lang)}], session
     if not text:
         return None, history + [{"role": "assistant", "content": VOICE_EMPTY[session.lang]}], session
     _, history, session = send(text, history, session, shown=f"🎤 {text}")

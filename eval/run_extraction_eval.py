@@ -53,7 +53,8 @@ def score_case(case: dict, got: dict) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", type=int, help="run a single case by id")
-    parser.add_argument("--pause", type=float, default=1.0, help="seconds between calls (rate limits)")
+    parser.add_argument("--pause", type=float, default=4.0,
+                        help="seconds between calls (Groq free plan: 8,000 tokens per minute)")
     args = parser.parse_args()
 
     from app.llm.client import GroqClient
