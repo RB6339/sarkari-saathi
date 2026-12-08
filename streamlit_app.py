@@ -17,6 +17,7 @@ from app.ui import LANGUAGES, START_AGAIN, _default_client, send, send_voice, st
 
 TYPE_HERE = {"mr": "इथे लिहा...", "hi": "यहाँ लिखें...", "en": "Type here..."}
 SPEAK = {"mr": "🎤 बोला", "hi": "🎤 बोलिए", "en": "🎤 Speak"}
+NO_MIC = "Voice input needs Streamlit 1.40 or newer (pip install -U streamlit). Typing works."
 
 
 def load_secret_key() -> None:
@@ -66,7 +67,12 @@ def main() -> None:
     chat_box = st.container()
 
     # Voice: process each new recording once (Streamlit reruns the script on every click).
-    audio = st.audio_input(SPEAK[lang], key=f"mic_{st.session_state.mic_round}")
+    # Older Streamlit versions have no audio_input; then the page still works with typing.
+    audio = None
+    if hasattr(st, "audio_input"):
+        audio = st.audio_input(SPEAK[lang], key=f"mic_{st.session_state.mic_round}")
+    else:
+        st.info(NO_MIC)
     if audio is not None:
         data = audio.getvalue()
         digest = hashlib.sha1(data).hexdigest()

@@ -69,3 +69,18 @@ def test_language_switch_gives_a_fresh_mic(page):
     before = page.session_state["mic_round"]
     page.radio(key="lang_choice").set_value("हिंदी").run()
     assert page.session_state["mic_round"] == before + 1
+
+
+def test_page_works_on_old_streamlit_without_mic(monkeypatch):
+    """Streamlit before 1.40 has no audio_input; the page must still work with typing."""
+    import streamlit as st
+
+    monkeypatch.setenv("GROQ_API_KEY", "test")
+    monkeypatch.setattr(ui, "_default_client", lambda: FakeClient())
+    monkeypatch.delattr(st, "audio_input", raising=False)   # already missing on old versions
+    at = AppTest.from_file("../streamlit_app.py", default_timeout=10)
+    at.run()
+    assert not at.exception
+    assert "Streamlit 1.40" in at.info[0].value
+    at.chat_input[0].set_value("I am 45").run()
+    assert len(bot_texts(at)) == 2
