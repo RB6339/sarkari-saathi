@@ -6,6 +6,7 @@ A chat history is a list of {"role": "user" | "assistant", "content": str}.
 
 from __future__ import annotations
 
+from app.chat.audio import check_recording
 from app.chat.session import Session
 
 LANGUAGES = {"मराठी": "mr", "हिंदी": "hi", "English": "en"}
@@ -19,6 +20,11 @@ VOICE_EMPTY = {
     "mr": "आवाज ऐकू आला नाही. पुन्हा बोला किंवा टाइप करा.",
     "hi": "आवाज़ सुनाई नहीं दी। फिर से बोलिए या टाइप कीजिए।",
     "en": "I couldn't hear anything. Please speak again or type.",
+}
+VOICE_QUIET = {
+    "mr": "आवाज नीट ऐकू आला नाही. माईक जवळ धरून थोडं मोठ्याने आणि 2-3 सेकंद बोला, किंवा टाइप करा.",
+    "hi": "आवाज़ ठीक से सुनाई नहीं दी। माइक पास रखकर थोड़ा ज़ोर से 2-3 सेकंड बोलिए, या टाइप कीजिए।",
+    "en": "I couldn't hear that clearly. Hold the mic closer and speak a bit louder for 2-3 seconds, or type.",
 }
 START_AGAIN = {"mr": "पुन्हा सुरू करा", "hi": "फिर से शुरू करें", "en": "Start again"}
 BUSY = {
@@ -72,6 +78,8 @@ def send(text: str, history: list, session, shown: str | None = None):
 def send_voice(audio_path: str | None, history: list, session):
     if not audio_path or session is None:
         return None, history, session
+    if check_recording(audio_path):   # too short or almost silent: don't let Whisper guess
+        return None, history + [{"role": "assistant", "content": VOICE_QUIET[session.lang]}], session
     try:
         text = session.client.transcribe(audio_path, language=session.lang)
     except RuntimeError as err:

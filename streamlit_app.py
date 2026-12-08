@@ -81,6 +81,10 @@ def main() -> None:
             with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
                 f.write(data)
                 path = f.name
+            if os.getenv("SAATHI_DEBUG_AUDIO"):   # keep a copy to check the microphone
+                os.makedirs("debug_audio", exist_ok=True)
+                with open(os.path.join("debug_audio", "last_recording.wav"), "wb") as f:
+                    f.write(data)
             try:
                 _, history, session = send_voice(path, history, session)
             finally:

@@ -23,6 +23,10 @@ DEFAULT_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 FALLBACK_MODELS = [m.strip() for m in os.getenv(
     "GROQ_FALLBACK_MODELS", "openai/gpt-oss-20b,qwen/qwen3.8-27b").split(",") if m.strip()]
 MAX_WAIT_SECONDS = 8.0
+# Whisper reports per segment how likely it is that there was no speech, and how sure
+# it is of the words. Above / below these we treat the result as "didn't hear you".
+MAX_NO_SPEECH_PROB = 0.6
+MIN_AVG_LOGPROB = -1.0
 SPEECH_MODEL = os.getenv("GROQ_SPEECH_MODEL", "whisper-large-v3")
 
 # A short example sentence in the user's language. Whisper uses it as a hint for
@@ -104,7 +108,7 @@ class GroqClient:
 
     def transcribe(self, audio_path: str, language: str | None = None) -> str:
         """Speech to text with Whisper. language is "mr", "hi" or "en" (helps accuracy)."""
-        data = {"model": SPEECH_MODEL, "response_format": "json", "temperature": "0"}
+        data = {"model": SPEECH_MODEL, "response_format": "verbose_json", "temperature": "0"}
         if language:
             data["language"] = language
         if language in SPEECH_HINTS:
@@ -124,6 +128,20 @@ class GroqClient:
         if resp.status_code != 200:
             raise RuntimeError(f"Groq speech error {resp.status_code}: {resp.text[:300]}")
         try:
-            return (resp.json().get("text") or "").strip()
+            body = resp.json()
         except ValueError as err:
             raise RuntimeError(f"Unexpected reply from Groq: {resp.text[:300]}") from err
+        text = (body.get("text") or "").strip()
+        if text and not _confident(body.get("segments") or []):
+            return ""   # probably silence or noise that Whisper turned into made-up words
+        return text
+
+
+def _confident(segments: list[dict]) -> bool:
+    """False when Whisper itself says it probably heard no speech, or is unsure of the words."""
+    if not segments:
+        return True
+    if all(seg.get("no_speech_prob", 0) > MAX_NO_SPEECH_PROB for seg in segments):
+        return False
+    probs = [seg["avg_logprob"] for seg in segments if "avg_logprob" in seg]
+    return not probs or sum(probs) / len(probs) >= MIN_AVG_LOGPROB
