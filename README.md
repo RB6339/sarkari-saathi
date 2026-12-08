@@ -4,6 +4,8 @@ An assistant that helps people find which government schemes they can get, in Ma
 
 You can use it as a web page (type or speak) or in the terminal.
 
+**Try it online:** _link coming soon_
+
 ## Why I built this
 
 There are hundreds of central and state schemes, and most people who need them don't know they qualify. The official portals are long forms in English. I wanted something you can just talk to in your own language.
@@ -51,11 +53,13 @@ app/chat/answers.py         reads short replies (yes/no/numbers) without the LLM
 app/chat/session.py         one conversation: read reply, check rules, ask next question
 app/chat/messages.py        fixed text and result cards in en/hi/mr
 app/llm/client.py           Groq API client (chat and speech-to-text)
-app/web.py                  web page (Gradio)
+app/ui.py                   chat logic shared by the web pages
+app/web.py                  Gradio version of the page (optional, for local use)
 data/schemes/               one JSON file per scheme
 data/profile_fields.json    questions in English, Hindi and Marathi
 tests/                      pytest tests
-web.py                      starts the web page
+streamlit_app.py            web page (Streamlit), the version that runs online
+web.py                      starts the Gradio version
 chat.py                     terminal chat
 demo.py                     question-by-question demo without the LLM
 ```
@@ -96,10 +100,12 @@ GROQ_API_KEY=your_key_here
 Web page (type or press the mic and speak):
 
 ```bash
-python web.py
+streamlit run streamlit_app.py
 ```
 
-and open http://127.0.0.1:7860. Speech is turned into text with Whisper on Groq.
+It opens in your browser. Speech is turned into text with Whisper on Groq.
+
+There is also a Gradio version: `pip install gradio` and `python web.py`.
 
 Terminal:
 
@@ -136,7 +142,7 @@ Saathi: तुम्ही या योजनांसाठी पात्र
 - [x] Voice input
 - [ ] Voice output (read the answer aloud)
 - [x] Web app
-- [ ] Put it online on Hugging Face Spaces
+- [ ] Put it online (Streamlit Community Cloud)
 - [ ] Accuracy test set
 
 ## Note
