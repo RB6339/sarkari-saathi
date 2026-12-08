@@ -87,10 +87,16 @@ class Session:
         self.profile.update(found)
         return bool(found)
 
+    def _can_ask(self, field_name: str) -> bool:
+        """Some questions only make sense after another answer, e.g. never ask a man
+        whether he is pregnant, and only ask land size to people who own land."""
+        rule = self.fields[field_name].get("ask_only_if")
+        return rule is None or self.profile.get(rule["field"]) == rule["value"]
+
     def _next_field(self, results) -> str | None:
         counts = Counter(
             f for r in results if r.status == Status.NEED_INFO
-            for f in r.missing_fields if f not in self.skipped
+            for f in r.missing_fields if f not in self.skipped and self._can_ask(f)
         )
         return counts.most_common(1)[0][0] if counts else None
 

@@ -28,6 +28,15 @@ def _norm(text: str) -> str:
     return re.sub(r"[.!?,।]+$", "", text).strip()
 
 
+def _squash(word: str) -> str:
+    """'hoo', 'haaan', 'nahii' -> 'ho', 'han', 'nahi' (people stretch words when typing)."""
+    return re.sub(r"([a-z])\1+", r"\1", word)
+
+
+YES_SQUASHED = {_squash(w) for w in YES}
+NO_SQUASHED = {_squash(w) for w in NO}
+
+
 def is_skip(text: str) -> bool:
     return _norm(text) in SKIP
 
@@ -46,14 +55,14 @@ def _parse(t: str, spec: dict):
     kind = spec["type"]
 
     if kind == "bool":
-        if t in YES:
+        if t in YES or _squash(t) in YES_SQUASHED:
             return True
-        if t in NO:
+        if t in NO or _squash(t) in NO_SQUASHED:
             return False
         return None
 
     if kind in ("int", "float"):
-        if t in NO and spec.get("none_is_zero"):
+        if (t in NO or _squash(t) in NO_SQUASHED) and spec.get("none_is_zero"):
             return 0
         m = re.fullmatch(r"(\d+(?:\.\d+)?)\s*(?:lakh|लाख)?", t.replace(",", ""))
         if not m:

@@ -138,6 +138,10 @@
   },
   "is_pm_kisan_beneficiary": {
     "type": "bool",
+    "ask_only_if": {
+      "field": "owns_cultivable_land",
+      "value": true
+    },
     "question": {
       "en": "Do you already receive PM-KISAN money?",
       "hi": "क्या आपको पहले से PM-KISAN का पैसा मिलता है?",
@@ -190,6 +194,11 @@
     "type": "float",
     "min": 0,
     "max": 10000,
+    "none_is_zero": true,
+    "ask_only_if": {
+      "field": "owns_cultivable_land",
+      "value": true
+    },
     "question": {
       "en": "How much farm land do you own, in hectares? (1 hectare ≈ 2.5 acres)",
       "hi": "आपके पास कितनी खेती की ज़मीन है, हेक्टेयर में? (1 हेक्टेयर ≈ 2.5 एकड़)",
@@ -222,6 +231,10 @@
   },
   "is_pregnant_or_new_mother": {
     "type": "bool",
+    "ask_only_if": {
+      "field": "gender",
+      "value": "female"
+    },
     "question": {
       "en": "Are you pregnant, or did you give birth in the last 9 months?",
       "hi": "क्या आप गर्भवती हैं, या पिछले 9 महीनों में बच्चे को जन्म दिया है?",
