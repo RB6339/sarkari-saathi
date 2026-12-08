@@ -1,0 +1,254 @@
+[
+  {
+    "id": 1,
+    "lang": "mr",
+    "text": "मी साताऱ्याचा 45 वर्षांचा शेतकरी आहे, माझ्याकडे 2 एकर जमीन आहे",
+    "expect": {
+      "age": 45,
+      "state": "maharashtra",
+      "owns_cultivable_land": true,
+      "is_cultivator": true,
+      "land_hectares": 0.81
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 2,
+    "lang": "mr",
+    "text": "माझं वय 67 आहे, मी पुण्यात राहते, माझ्याकडे बीपीएल कार्ड आहे",
+    "expect": {
+      "age": 67,
+      "state": "maharashtra",
+      "is_bpl": true
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 3,
+    "lang": "mr",
+    "text": "मी 30 वर्षांची महिला आहे, नाशिकला राहते, माझं बँकेत खातं आहे",
+    "expect": {
+      "age": 30,
+      "gender": "female",
+      "state": "maharashtra",
+      "has_bank_account": true
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 4,
+    "lang": "mr",
+    "text": "मी फेरीवाला आहे, मुंबईत भाजी विकतो",
+    "expect": {
+      "is_street_vendor": true,
+      "state": "maharashtra"
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 5,
+    "lang": "mr",
+    "text": "आमच्या घरी गॅस कनेक्शन नाही, आम्ही गरीब आहोत",
+    "expect": {
+      "household_has_lpg": false,
+      "is_poor_household": true
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 6,
+    "lang": "mr",
+    "text": "मी गर्भवती आहे, माझं वय 24 आहे",
+    "expect": {
+      "is_pregnant_or_new_mother": true,
+      "age": 24,
+      "gender": "female"
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 7,
+    "lang": "mr",
+    "text": "आमच्या कुटुंबाचं वार्षिक उत्पन्न दीड लाख रुपये आहे",
+    "expect": {
+      "annual_family_income": 150000
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 8,
+    "lang": "mr",
+    "text": "माझे वडील सरकारी नोकरीत आहेत",
+    "expect": {
+      "is_govt_employee": true
+    },
+    "must_not_have": [
+      "age"
+    ]
+  },
+  {
+    "id": 9,
+    "lang": "mr",
+    "text": "माझ्या मुलाचं वय 10 वर्षे आहे",
+    "expect": {},
+    "must_not_have": [
+      "age"
+    ]
+  },
+  {
+    "id": 10,
+    "lang": "mr",
+    "text": "माझ्याकडे स्वतःची जमीन नाही",
+    "expect": {
+      "owns_cultivable_land": false
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 11,
+    "lang": "hi",
+    "text": "मैं 45 साल का किसान हूँ, नासिक में रहता हूँ, मेरे पास 3 एकड़ ज़मीन है",
+    "expect": {
+      "age": 45,
+      "state": "maharashtra",
+      "owns_cultivable_land": true,
+      "is_cultivator": true,
+      "land_hectares": 1.21
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 12,
+    "lang": "hi",
+    "text": "मेरी उम्र 70 साल है, मुझे कोई पेंशन नहीं मिलती",
+    "expect": {
+      "age": 70,
+      "monthly_pension": 0
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 13,
+    "lang": "hi",
+    "text": "मैं दिल्ली में ठेला लगाता हूँ",
+    "expect": {
+      "is_street_vendor": true,
+      "state": "delhi"
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 14,
+    "lang": "hi",
+    "text": "मैं 28 साल की महिला हूँ, बिहार से हूँ",
+    "expect": {
+      "age": 28,
+      "gender": "female",
+      "state": "bihar"
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 15,
+    "lang": "hi",
+    "text": "हमारे परिवार की सालाना आमदनी 2 लाख रुपये है",
+    "expect": {
+      "annual_family_income": 200000
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 16,
+    "lang": "hi",
+    "text": "हमारे पास कार है",
+    "expect": {
+      "owns_four_wheeler": true
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 17,
+    "lang": "en",
+    "text": "I'm a 35 year old woman from Pune and I don't have a bank account",
+    "expect": {
+      "age": 35,
+      "gender": "female",
+      "state": "maharashtra",
+      "has_bank_account": false
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 18,
+    "lang": "en",
+    "text": "My husband is a retired government teacher and gets 25000 rupees pension every month",
+    "expect": {
+      "monthly_pension": 25000
+    },
+    "must_not_have": [
+      "age"
+    ]
+  },
+  {
+    "id": 19,
+    "lang": "en",
+    "text": "I already get PM-KISAN money every year",
+    "expect": {
+      "is_pm_kisan_beneficiary": true
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 20,
+    "lang": "en",
+    "text": "I live in Satara",
+    "expect": {
+      "state": "maharashtra"
+    },
+    "must_not_have": [
+      "age",
+      "gender"
+    ]
+  },
+  {
+    "id": 21,
+    "lang": "en",
+    "text": "Hello, how are you?",
+    "expect": {},
+    "must_not_have": [
+      "age",
+      "state",
+      "gender"
+    ]
+  },
+  {
+    "id": 22,
+    "lang": "en",
+    "text": "I am 62 and my family is on the BPL list",
+    "expect": {
+      "age": 62,
+      "is_bpl": true
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 23,
+    "lang": "hinglish",
+    "text": "main 40 saal ka hoon, gujarat mein rehta hoon",
+    "expect": {
+      "age": 40,
+      "state": "gujarat"
+    },
+    "must_not_have": []
+  },
+  {
+    "id": 24,
+    "lang": "mr-roman",
+    "text": "mi 50 varshacha aahe, kolhapur la rahto",
+    "expect": {
+      "age": 50,
+      "state": "maharashtra"
+    },
+    "must_not_have": []
+  }
+]
