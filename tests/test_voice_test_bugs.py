@@ -13,7 +13,7 @@ from app.chat.session import Session
 from app.eligibility.engine import load_fields
 from app.llm import client as client_module
 from app.llm.client import GroqClient
-from app.ui import VOICE_QUIET, send_voice, start
+from app.ui import VOICE_BUBBLE, VOICE_QUIET, VOICE_SILENT, send_voice, start
 
 FIELDS = load_fields()
 
@@ -46,7 +46,8 @@ class Fake:
 # ---------- BUG-4: silent / unclear audio must not become made-up words ----------
 
 def test_silent_recording_is_caught_before_whisper(tmp_path):
-    assert check_recording(make_wav(tmp_path / "silent.wav", amplitude=0)) == "quiet"
+    assert check_recording(make_wav(tmp_path / "silent.wav", amplitude=0)) == "silent"
+    assert check_recording(make_wav(tmp_path / "quiet.wav", amplitude=100)) == "quiet"
     assert check_recording(make_wav(tmp_path / "short.wav", seconds=0.3)) == "short"
     assert check_recording(make_wav(tmp_path / "ok.wav")) is None
     assert check_recording(str(tmp_path / "missing.webm")) is None   # can't read: let it through
@@ -56,9 +57,20 @@ def test_silent_recording_is_caught_before_whisper(tmp_path):
 def test_quiet_recording_shows_help_and_skips_whisper(tmp_path):
     client = Fake()
     session, history = start("मराठी", lambda: client)
-    _, history, _ = send_voice(make_wav(tmp_path / "silent.wav", amplitude=0), history, session)
+    _, history, _ = send_voice(make_wav(tmp_path / "quiet.wav", amplitude=100), history, session)
     assert client.transcribed == 0
+    assert history[-2] == {"role": "user", "content": VOICE_BUBBLE}   # bubble for the play button
     assert history[-1]["content"] == VOICE_QUIET["mr"]
+
+
+def test_blocked_microphone_gets_permission_help(tmp_path):
+    """Real case from the Mac test: 3.8 s recording, every sample 0 (mic blocked by the system)."""
+    client = Fake()
+    session, history = start("मराठी", lambda: client)
+    _, history, _ = send_voice(make_wav(tmp_path / "zeros.wav", seconds=3.8, amplitude=0), history, session)
+    assert client.transcribed == 0
+    assert history[-1]["content"] == VOICE_SILENT["mr"]
+    assert "Privacy & Security" in history[-1]["content"]
 
 
 def _whisper_reply(monkeypatch, body):

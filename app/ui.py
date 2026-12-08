@@ -26,6 +26,15 @@ VOICE_QUIET = {
     "hi": "आवाज़ ठीक से सुनाई नहीं दी। माइक पास रखकर थोड़ा ज़ोर से 2-3 सेकंड बोलिए, या टाइप कीजिए।",
     "en": "I couldn't hear that clearly. Hold the mic closer and speak a bit louder for 2-3 seconds, or type.",
 }
+VOICE_SILENT = {
+    "mr": "मायक्रोफोनमधून काहीच आवाज आला नाही. ब्राउझरला माईक वापरण्याची परवानगी आहे का ते तपासा "
+          "(Mac: System Settings → Privacy & Security → Microphone). तोपर्यंत टाइप करा.",
+    "hi": "माइक्रोफ़ोन से कोई आवाज़ नहीं आई। ब्राउज़र को माइक की अनुमति है या नहीं, जाँचें "
+          "(Mac: System Settings → Privacy & Security → Microphone)। तब तक टाइप कीजिए।",
+    "en": "Your microphone sent no sound at all. Check that the browser is allowed to use the mic "
+          "(Mac: System Settings → Privacy & Security → Microphone). You can type meanwhile.",
+}
+VOICE_BUBBLE = "🎤 …"   # shown in the user's bubble when we could not get any words
 START_AGAIN = {"mr": "पुन्हा सुरू करा", "hi": "फिर से शुरू करें", "en": "Start again"}
 BUSY = {
     "mr": "सध्या खूप लोक वापरत आहेत. कृपया एक मिनिटाने पुन्हा पाठवा. (हो / नाही / आकडे असलेली छोटी उत्तरे लगेच चालतात.)",
@@ -78,13 +87,18 @@ def send(text: str, history: list, session, shown: str | None = None):
 def send_voice(audio_path: str | None, history: list, session):
     if not audio_path or session is None:
         return None, history, session
-    if check_recording(audio_path):   # too short or almost silent: don't let Whisper guess
-        return None, history + [{"role": "assistant", "content": VOICE_QUIET[session.lang]}], session
+    # Every recording gets a user bubble (the page can attach a play button to it),
+    # followed by either the normal reply or a short explanation of what went wrong.
+    mine = {"role": "user", "content": VOICE_BUBBLE}
+    problem = check_recording(audio_path)
+    if problem:   # silent, too quiet or too short: don't let Whisper guess
+        text = VOICE_SILENT if problem == "silent" else VOICE_QUIET
+        return None, history + [mine, {"role": "assistant", "content": text[session.lang]}], session
     try:
         text = session.client.transcribe(audio_path, language=session.lang)
     except RuntimeError as err:
-        return None, history + [{"role": "assistant", "content": _error_text(err, session.lang)}], session
+        return None, history + [mine, {"role": "assistant", "content": _error_text(err, session.lang)}], session
     if not text:
-        return None, history + [{"role": "assistant", "content": VOICE_EMPTY[session.lang]}], session
+        return None, history + [mine, {"role": "assistant", "content": VOICE_EMPTY[session.lang]}], session
     _, history, session = send(text, history, session, shown=f"🎤 {text}")
     return None, history, session

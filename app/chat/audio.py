@@ -16,7 +16,9 @@ MIN_LOUDNESS = 300   # RMS of 16-bit samples; normal speech is usually well abov
 
 
 def check_recording(path: str) -> str | None:
-    """Return None if the recording looks usable, or "short" / "quiet".
+    """Return None if the recording looks usable, or "short" / "silent" / "quiet".
+    "silent" means every sample is zero: the browser got no sound at all from the mic,
+    which usually means the microphone is blocked in the browser or system settings.
     Files we can't read as 16-bit WAV (e.g. webm from the Gradio page) are let through."""
     try:
         with wave.open(path, "rb") as w:
@@ -32,6 +34,8 @@ def check_recording(path: str) -> str | None:
     samples = array.array("h", frames)
     if not samples:
         return "short"
+    if not any(samples):
+        return "silent"
     rms = math.sqrt(sum(s * s for s in samples) / len(samples))
     return "quiet" if rms < MIN_LOUDNESS else None
 

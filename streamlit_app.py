@@ -37,7 +37,7 @@ def reset(label: str) -> None:
     # A new mic_round gives the mic a fresh, empty widget. Without it the old
     # recording stays in the widget and gets sent again into the new chat.
     st.session_state.update(session=session, history=history, lang_label=label, last_audio=None,
-                            mic_round=st.session_state.get("mic_round", 0) + 1)
+                            recordings={}, mic_round=st.session_state.get("mic_round", 0) + 1)
 
 
 def main() -> None:
@@ -75,9 +75,11 @@ def main() -> None:
         st.info(NO_MIC)
     if audio is not None:
         data = audio.getvalue()
-        digest = hashlib.sha1(data).hexdigest()
-        if digest != st.session_state.last_audio:
-            st.session_state.last_audio = digest
+        # Each new recording gets its own file_id. (Comparing the bytes is not enough:
+        # two recordings from a blocked mic are both pure silence and look identical.)
+        recording_id = getattr(audio, "file_id", None) or hashlib.sha1(data).hexdigest()
+        if recording_id != st.session_state.last_audio:
+            st.session_state.last_audio = recording_id
             with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
                 f.write(data)
                 path = f.name
@@ -85,10 +87,13 @@ def main() -> None:
                 os.makedirs("debug_audio", exist_ok=True)
                 with open(os.path.join("debug_audio", "last_recording.wav"), "wb") as f:
                     f.write(data)
+            before = len(history)
             try:
                 _, history, session = send_voice(path, history, session)
             finally:
                 os.unlink(path)
+            if len(history) > before:   # keep the recording so the user can play it back
+                st.session_state.recordings[before] = data
 
     text = st.chat_input(TYPE_HERE[lang])
     if text:
@@ -98,9 +103,11 @@ def main() -> None:
     st.session_state.history = history
 
     with chat_box:
-        for msg in history:
+        for i, msg in enumerate(history):
             with st.chat_message(msg["role"]):
                 st.markdown(msg["content"])
+                if i in st.session_state.recordings:
+                    st.audio(st.session_state.recordings[i], format="audio/wav")
 
     st.caption("This is not an official government service. Always confirm on the official scheme website.")
 
