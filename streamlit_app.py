@@ -33,7 +33,10 @@ def load_secret_key() -> None:
 
 def reset(label: str) -> None:
     session, history = start(label, _default_client)
-    st.session_state.update(session=session, history=history, lang_label=label, last_audio=None)
+    # A new mic_round gives the mic a fresh, empty widget. Without it the old
+    # recording stays in the widget and gets sent again into the new chat.
+    st.session_state.update(session=session, history=history, lang_label=label, last_audio=None,
+                            mic_round=st.session_state.get("mic_round", 0) + 1)
 
 
 def main() -> None:
@@ -43,16 +46,27 @@ def main() -> None:
     st.title("Sarkari Saathi")
     st.caption("सरकारी योजना शोधा · सरकारी योजनाएँ खोजें · Find government schemes you can get")
 
-    label = st.radio("भाषा / Language", list(LANGUAGES), horizontal=True, key="lang_choice")
+    top_left, top_right = st.columns([3, 1], vertical_alignment="bottom")
+    with top_left:
+        label = st.radio("भाषा / Language", list(LANGUAGES), horizontal=True, key="lang_choice")
     if st.session_state.get("lang_label") != label:
         reset(label)
     lang = LANGUAGES[label]
+    with top_right:
+        if st.button(START_AGAIN[lang], use_container_width=True):
+            reset(label)
+            st.rerun()
 
     session = st.session_state.session
     history = st.session_state.history
 
+    # Layout: chat first, then the mic right under the latest question, then the
+    # text box (pinned to the bottom by Streamlit). The chat box is filled at the end,
+    # after the user's new input has been handled.
+    chat_box = st.container()
+
     # Voice: process each new recording once (Streamlit reruns the script on every click).
-    audio = st.audio_input(SPEAK[lang])
+    audio = st.audio_input(SPEAK[lang], key=f"mic_{st.session_state.mic_round}")
     if audio is not None:
         data = audio.getvalue()
         digest = hashlib.sha1(data).hexdigest()
@@ -73,13 +87,10 @@ def main() -> None:
     st.session_state.session = session
     st.session_state.history = history
 
-    for msg in history:
-        with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
-
-    if st.button(START_AGAIN[lang]):
-        reset(label)
-        st.rerun()
+    with chat_box:
+        for msg in history:
+            with st.chat_message(msg["role"]):
+                st.markdown(msg["content"])
 
     st.caption("This is not an official government service. Always confirm on the official scheme website.")
 

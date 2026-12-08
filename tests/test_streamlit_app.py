@@ -55,3 +55,17 @@ def test_start_again_clears_chat(page):
     page.chat_input[0].set_value("I am 45").run()
     page.button[0].click().run()
     assert len(bot_texts(page)) == 1
+
+
+def test_start_again_gives_a_fresh_mic(page):
+    """The old recording used to stay in the mic and get sent again after 'Start again'."""
+    before = page.session_state["mic_round"]
+    page.button[0].click().run()
+    assert page.session_state["mic_round"] == before + 1
+    assert page.session_state["last_audio"] is None
+
+
+def test_language_switch_gives_a_fresh_mic(page):
+    before = page.session_state["mic_round"]
+    page.radio(key="lang_choice").set_value("हिंदी").run()
+    assert page.session_state["mic_round"] == before + 1
